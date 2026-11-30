@@ -21,12 +21,32 @@ With npm:
 npm install seaport-core
 ```
 
+## ABIs
+
+The npm package ships the ABIs of Seaport, ConduitController, and Conduit, so JavaScript and TypeScript code can call Seaport without compiling it. The TypeScript declarations use literal types, so viem and abitype infer function names and argument types.
+
+```ts
+import { seaportAbi, conduitControllerAbi, conduitAbi } from "seaport-core/abi";
+import { encodeFunctionData } from "viem";
+
+const data = encodeFunctionData({
+  abi: seaportAbi,
+  functionName: "getCounter",
+  args: [offerer],
+});
+```
+
+ethers takes the same arrays (`new Contract(address, seaportAbi, provider)`). Plain JSON is at `seaport-core/abi/Seaport.json`, `seaport-core/abi/ConduitController.json`, and `seaport-core/abi/Conduit.json`.
+
+`src/conduit/ConduitController.sol` is newer source than the deployed ConduitController at `0x00000000F9490004C11Cef243f5400493c00Ad63`, which was built from Seaport 1.1. See [AGENTS.md](AGENTS.md).
+
 ## Development
 
 ```bash
 git submodule update --init --recursive
 forge build
 scripts/check-deployed-bytecode.sh
+node scripts/generate-abis.mjs --check
 scripts/install-tools.sh && scripts/lint.sh check
 ```
 

@@ -15,10 +15,17 @@ Foundry v1.9.0, submodules checked out recursively.
 ```bash
 forge build
 scripts/check-deployed-bytecode.sh   # needs jq
+node scripts/generate-abis.mjs       # regenerate abi/ after forge build
 scripts/install-tools.sh             # pinned Biome, taplo, lefthook, shellcheck, shfmt, actionlint
 scripts/lint.sh check
 ```
 
 ## npm
 
-The package is published to npm as `seaport-core` when a GitHub release is created (`.github/workflows/publish.yml`). It ships `src/` and depends on the `seaport-types` npm package, whose version matches the `lib/seaport-types` pin. Bump `version` in `package.json` before a release, and keep `files` as it is so the published layout stays the same.
+The package is published to npm as `seaport-core` when a GitHub release is created (`.github/workflows/publish.yml`). It ships `src/` and `abi/`, and depends on the `seaport-types` npm package, whose version matches the `lib/seaport-types` pin. Bump `version` in `package.json` before a release. Keep `src/` in `files` and `./src/*` in `exports` so `seaport-core/src/...` imports keep resolving.
+
+Publishing uses npm trusted publishing: the `seaport-core` package on npmjs.com trusts `ProjectOpenSea/seaport-core` and `publish.yml`, so the workflow needs no npm token. Renaming the workflow file breaks publishing until the npm setting changes too.
+
+## ABIs
+
+`abi/` holds the Seaport, ConduitController, and Conduit ABIs, generated from `forge build` by `scripts/generate-abis.mjs`. Don't edit it by hand. After a build change, run `forge build && node scripts/generate-abis.mjs` and commit the result. CI and the publish workflow run the script with `--check` and fail when `abi/` is out of date.

@@ -20,7 +20,7 @@ env:
 
 jobs:
   build:
-    name: Build and check deployed bytecode
+    name: Build and check deployed bytecode and ABIs
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -38,6 +38,13 @@ jobs:
 
       - name: Check the build matches deployed Seaport 1.6
         run: scripts/check-deployed-bytecode.sh
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Check abi/ matches the build
+        run: node scripts/generate-abis.mjs --check
 
   lint:
     name: Run linters
