@@ -2,7 +2,35 @@
   "name": "seaport-core",
   "version": "1.6.6",
   "description": "Core smart contracts for the Seaport protocol",
-  "main": "src/",
+  "main": "abi/index.js",
+  "module": "abi/index.mjs",
+  "types": "abi/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./abi/index.d.mts",
+        "default": "./abi/index.mjs"
+      },
+      "require": {
+        "types": "./abi/index.d.ts",
+        "default": "./abi/index.js"
+      }
+    },
+    "./abi": {
+      "import": {
+        "types": "./abi/index.d.mts",
+        "default": "./abi/index.mjs"
+      },
+      "require": {
+        "types": "./abi/index.d.ts",
+        "default": "./abi/index.js"
+      }
+    },
+    "./abi/*.json": "./abi/*.json",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ProjectOpenSea/seaport-core.git"
@@ -12,6 +40,7 @@
   "files": [
     "node_modules",
     "package.json",
+    "abi",
     "src",
     "LICENSE",
     "README.md"

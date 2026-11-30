@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!**/lib", "!!**/out", "!!**/cache"]
+    "includes": ["**", "!!**/lib", "!!**/out", "!!**/cache", "!!abi"]
   },
   "formatter": {
     "indentStyle": "space",

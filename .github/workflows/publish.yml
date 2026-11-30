@@ -7,23 +7,50 @@ on:
 permissions:
   contents: read
 
+env:
+  FOUNDRY_VERSION: v1.9.0
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
       contents: read
-      id-token: write # npm provenance
+      # npm trusted publishing (OIDC) and provenance. The package's Trusted
+      # Publisher on npmjs.com names this repository and publish.yml, so no
+      # npm token is stored in the repository.
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          submodules: recursive
           persist-credentials: false
+
+      - uses: ./.github/actions/setup-foundry
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           registry-url: "https://registry.npmjs.org"
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Check npm version
+        run: |
+          version="$(npm --version)"
+          if [ "$(printf '%s\n' 11.5.1 "$version" | sort -V | head -n1)" != 11.5.1 ]; then
+            echo "::error::npm $version is older than 11.5.1, which trusted publishing needs"
+            exit 1
+          fi
+          echo "npm $version"
+
+      # Publishes the ABIs only if they match the source being released.
+      - name: Check abi/ matches the build
+        run: |
+          forge build
+          node scripts/generate-abis.mjs --check
+
       # Installs seaport-types from npm, pinned by yarn.lock.
       - run: yarn install --frozen-lockfile
       - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
